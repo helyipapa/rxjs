@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <button id="btn">Start</button>
+    <button id="stopBtn">Stop</button>
+
+    <div id="stopper">
+        <button id="stopperStart">Start Stopper</button>
+        <button id="stopperStop">Stop Stopper</button>
+        <progress id="progress" value="0" max="100" style="width:300px; display:block; margin-top:8px;"></progress>
+        <div id="stopperDisplay" style="margin-top:6px; font-weight:bold;"></div>
+    </div>
+
+    <input id="search" placeholder="Keresés..." />
+    <div id="output"></div>
+
+    <script src="https://unpkg.com/rxjs@^7/dist/bundles/rxjs.umd.min.js"></script>
+    <script src="./script.js"></script>
+</body>
+</html>
