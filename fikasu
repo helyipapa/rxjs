@@ -1,0 +1,159 @@
+RxJS gyakorlófeladatok (10 db)
+===================================
+
+1. Hőmérséklet-konverzió (°C → °F)
+----------------------------------
+Feladat:
+Készíts observable-t, ami Celsius értékeket alakít át Fahrenheitbe, és kiírja az eredményt.
+
+Megoldás:
+of(0, 10, 20, 30)
+  .pipe(map(c => c * 1.8 + 32))
+  .subscribe(f => console.log(`${f}°F`));
+
+
+2. Vásárlók életkora szűrés
+----------------------------
+Feladat:
+Egy embereket tartalmazó tömbből szűrd ki azokat, akik 18 év felettiek.
+
+Megoldás:
+const people = [
+  { name: 'Anna', age: 17 },
+  { name: 'Béla', age: 22 },
+  { name: 'Csaba', age: 15 },
+];
+from(people)
+  .pipe(filter(p => p.age >= 18))
+  .subscribe(p => console.log(p.name));
+
+
+3. Percenkénti árfolyam-emuláció
+--------------------------------
+Feladat:
+Generálj 5 másodpercenként véletlen árfolyamértéket (pl. 300–310 között), összesen 5 alkalommal.
+
+Megoldás:
+interval(5000)
+  .pipe(
+    take(5),
+    map(() => 300 + Math.floor(Math.random() * 10))
+  )
+  .subscribe(price => console.log(`Árfolyam: ${price} Ft`));
+
+
+4. Kattintási számláló
+----------------------
+Feladat:
+Számold meg, hány kattintás történt az oldalon, és minden alkalommal írd ki az összesített számot.
+
+Megoldás:
+fromEvent(document, 'click')
+  .pipe(
+    map(() => 1),
+    scan((acc, curr) => acc + curr, 0)
+  )
+  .subscribe(count => console.log(`Kattintások száma: ${count}`));
+
+
+5. Felhasználói aktivitás figyelés
+----------------------------------
+Feladat:
+Ha az egér mozog, jelezd, hogy a felhasználó aktív, és ha 3 másodpercig nincs mozgás, jelezd, hogy inaktív.
+
+Megoldás:
+fromEvent(document, 'mousemove')
+  .pipe(
+    tap(() => console.log('👤 Aktív')),
+    switchMap(() => interval(3000).pipe(take(1), tap(() => console.log('😴 Inaktív'))))
+  )
+  .subscribe();
+
+
+6. Termékadatok lekérése szimulálva
+-----------------------------------
+Feladat:
+Szimulálj egy hálózati hívást, ami véletlenszerűen sikerül vagy hibát dob, és kezeld a hibát.
+
+Megoldás:
+of('product-42')
+  .pipe(
+    mergeMap(id =>
+      Math.random() > 0.5
+        ? of({ id, name: 'Laptop', price: 1200 })
+        : throwError(() => new Error('Hálózati hiba'))
+    ),
+    catchError(err => of({ error: err.message }))
+  )
+  .subscribe(result => console.log(result));
+
+
+7. Egérmozgás pozíciók átalakítása
+----------------------------------
+Feladat:
+Figyeld az egérmozgásokat, és csak az első 10 esemény `x` pozícióját írd ki.
+
+Megoldás:
+fromEvent(document, 'mousemove')
+  .pipe(
+    take(10),
+    map(ev => ev.clientX)
+  )
+  .subscribe(x => console.log('Egér X:', x));
+
+
+8. Több adatforrás összefűzése
+------------------------------
+Feladat:
+Több felhasználónévre indíts „lekérést” véletlenszerű késleltetéssel, és írd ki az eredményeket, ahogy érkeznek.
+
+Megoldás:
+from(['Anna', 'Béla', 'Csaba'])
+  .pipe(
+    mergeMap(name =>
+      of(`Szia, ${name}!`).pipe(
+        tap(() => console.log('Lekérés...')),
+        delay(500 + Math.random() * 1000)
+      )
+    )
+  )
+  .subscribe(console.log);
+
+
+9. Kattintás után adatlekérés
+-----------------------------
+Feladat:
+Minden kattintás indítson egy adatlekérést, de csak a legutóbbi kattintás eredményét jelenítsd meg (a korábbiakat szakítsd meg).
+
+Megoldás:
+fromEvent(document, 'click')
+  .pipe(
+    switchMap(() => of('📦 Adatok betöltve').pipe(delay(2000)))
+  )
+  .subscribe(console.log);
+
+
+10. Hibakezelés újrapróbálással
+-------------------------------
+Feladat:
+Szimulálj egy instabil hívást, ami néha hibát dob, és próbáld újra legfeljebb háromszor, mielőtt feladod.
+
+Megoldás:
+let attempt = 0;
+of('fetch')
+  .pipe(
+    mergeMap(() => {
+      attempt++;
+      return Math.random() > 0.5
+        ? of(`✅ Siker ${attempt}. próbálkozásra`)
+        : throwError(() => new Error(`❌ Hiba (${attempt}. próbálkozás)`));
+    }),
+    catchError(err =>
+      attempt < 3
+        ? of(`Újrapróbálás (${attempt})...`).pipe(
+            tap(() => console.log(err.message))
+          )
+        : of('💥 Feladás 3 próbálkozás után')
+    )
+  )
+  .subscribe(console.log);
